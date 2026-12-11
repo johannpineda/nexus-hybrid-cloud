@@ -3,11 +3,11 @@
 Local Python unit tests (actual run):
 
 ```text
-test_policy (test_sentinel.TestSentinel.test_policy) ... ok
-test_recovery (test_sentinel.TestSentinel.test_recovery) ... ok
+test_groups (test_inventory.TestInventory.test_groups) ... ok
+test_invalid (test_inventory.TestInventory.test_invalid) ... ok
 
 ----------------------------------------------------------------------
-Ran 2 tests in 0.002s
+Ran 2 tests in 0.000s
 
 OK
 ```

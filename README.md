@@ -1,9 +1,9 @@
 <div align="center">
-<img src="docs/banner.svg" alt="SENTINEL project banner" width="100%" />
+<img src="docs/banner.svg" alt="NEXUS project banner" width="100%" />
 
-![Python](https://img.shields.io/badge/Python-0e7490?style=for-the-badge) ![Docker](https://img.shields.io/badge/Docker-0e7490?style=for-the-badge) ![Ollama](https://img.shields.io/badge/Ollama-0e7490?style=for-the-badge) ![AIOps](https://img.shields.io/badge/AIOps-0e7490?style=for-the-badge)
+![Terraform](https://img.shields.io/badge/Terraform-0e7490?style=for-the-badge) ![AWS](https://img.shields.io/badge/AWS-0e7490?style=for-the-badge) ![Ansible](https://img.shields.io/badge/Ansible-0e7490?style=for-the-badge) ![PowerShell](https://img.shields.io/badge/PowerShell-0e7490?style=for-the-badge)
 
-**SENTINEL | Reproducible engineering portfolio**
+**NEXUS | Reproducible engineering portfolio**
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Operations](docs/operations.md) · [License](LICENSE)
 </div>
@@ -11,28 +11,30 @@
 ---
 
 ## Overview
-A local incident controller with optional LLM summaries, deterministic remediation policy, health verification and JSON-lines audit history. Unknown incidents require review. The model never selects commands.
+A reproducible AWS lab and centralized configuration of a local Ubuntu VM and a cloud Ubuntu instance. Includes a disabled-account Active Directory onboarding workflow.
 
 ## Architecture
 ```mermaid
-flowchart LR
-  Probe --> Alert --> Policy --> Runbook --> Verify --> Audit
-  Alert --> LLM --> Audit
+flowchart TD
+  Operator --> Terraform --> AWS
+  Operator --> Inventory --> Ansible
+  Ansible --> AWS
+  Ansible --> LocalVM
+  Operator --> AD[Optional Active Directory]
 ```
 ## Quick start
+Prerequisites: Terraform, AWS CLI credentials, existing EC2 SSH key, Ansible and a local Ubuntu VM with SSH key access. Use a dedicated AWS sandbox; resources incur charges.
 ```bash
-python sentinel.py events/service-down.json
-docker compose up -d
-python watch.py --execute
+cd terraform
+terraform init
+terraform plan -var='admin_cidr=YOUR_PUBLIC_IP/32' -var='key_name=YOUR_KEY' -out=lab.tfplan
+terraform apply lab.tfplan
+cd ..
+python inventory.py --local YOUR_LOCAL_VM_IP --cloud "$(terraform -chdir=terraform output -raw public_ip)" > inventory.json
+ansible-playbook -i inventory.json ansible/site.yml --check --diff
+ansible-playbook -i inventory.json ansible/site.yml
 ```
-In another terminal run `docker compose stop demo` to simulate an outage. Optional: install Ollama, pull `llama3.2`, and add `--ai` to the watcher. No model is required for deterministic recovery.
-
-## Automation scope
-| Incident | Response |
-|---|---|
-| Demo HTTP outage | Restart and verify |
-| CPU or disk alert | Review only |
-| Unknown event | Review only |
+Replace placeholders before running. Verify SSH host fingerprints independently. The local VM is supplied by you; no site-to-site VPN is created.
 
 
 ## Verification

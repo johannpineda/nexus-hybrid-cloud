@@ -1,0 +1,27 @@
+- name: Configure hybrid Linux fleet
+  hosts: all
+  become: true
+  tasks:
+    - name: Install operational packages
+      ansible.builtin.apt:
+        name: [nginx, unattended-upgrades, chrony]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Enable services
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: [nginx, chrony]
+    - name: Disable SSH password authentication
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-nexus.conf
+        content: "PasswordAuthentication no\nPermitRootLogin no\n"
+        mode: '0644'
+      notify: Reload SSH
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
